@@ -9,4 +9,4 @@ COPY . .
 RUN npm install --no-save express @modelcontextprotocol/sdk
 ENV PORT=3130
 EXPOSE 3130
-CMD ["node", "/app/bridge.mjs", "node", "/app/server.js"]
+CMD ["node", "/app/bridge.mjs", "node", "/app/tailscale-mcp-server.js"]
