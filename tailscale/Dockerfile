@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf 
 WORKDIR /app
 COPY . .
 # bridge runtime deps
-RUN npm install --no-save express @modelcontextprotocol/sdk
+RUN npm install --no-save express ipaddr.js dotenv @modelcontextprotocol/sdk
 ENV PORT=3130
 EXPOSE 3130
 CMD ["node", "/app/bridge.mjs", "node", "/app/tailscale-mcp-server.js"]

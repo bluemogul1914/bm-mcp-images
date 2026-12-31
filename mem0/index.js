@@ -47,7 +47,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       name: 'mem0_search',
       description:
         'Semantic search the user\'s long-term memories (mem0). Returns ranked relevant facts. Use before answering anything that may depend on known facts, preferences, people, projects, or past decisions. Vary the query and call several times for multi-part questions.',
-      inputSchema: z.object({
+      inputSchema: ({
         query: z.string().describe('Search query'),
         user_id: z.string().optional().describe('User id (defaults to tracey_williams)'),
         top_k: z.number().optional().describe('Max results (default 10)'),
@@ -57,7 +57,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       name: 'mem0_add',
       description:
         'Store a durable fact/memory about the user, verbatim, into mem0 long-term memory. Call the moment the user states a lasting preference, decision, correction, or personal detail worth recalling later.',
-      inputSchema: z.object({
+      inputSchema: ({
         content: z.string().describe('The fact/memory text to store'),
         user_id: z.string().optional(),
       }).shape,
@@ -65,14 +65,14 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     {
       name: 'mem0_list',
       description: 'List all stored memories for a user.',
-      inputSchema: z.object({
+      inputSchema: ({
         user_id: z.string().optional(),
       }).shape,
     },
     {
       name: 'mem0_update',
       description: 'Replace the text of an existing memory by its id.',
-      inputSchema: z.object({
+      inputSchema: ({
         memory_id: z.string().describe('Memory UUID to update'),
         text: z.string().describe('New text content'),
       }).shape,
@@ -80,7 +80,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     {
       name: 'mem0_delete',
       description: 'Delete a memory by its id.',
-      inputSchema: z.object({
+      inputSchema: ({
         memory_id: z.string().describe('Memory UUID to delete'),
       }).shape,
     },
