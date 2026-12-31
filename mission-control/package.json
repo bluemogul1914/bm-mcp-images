@@ -1,0 +1,12 @@
+{
+  "name": "mission-control-mcp",
+  "version": "1.0.0",
+  "description": "MCP server bridging Blue Mogul AI (LibreChat) to Mission Control — task queue, delegation, approvals, budgets, goals.",
+  "main": "index.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "zod": "^3.23.8"
+  }
+}

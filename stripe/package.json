@@ -1,0 +1,1 @@
+{"name":"stripe-mcp-deploy","private":true,"dependencies":{"@stripe/mcp":"^0.3.3"}}
