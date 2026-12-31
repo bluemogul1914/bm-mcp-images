@@ -5,8 +5,6 @@ const { Server } = require('@modelcontextprotocol/sdk/server/index.js');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const { ListToolsRequestSchema, CallToolRequestSchema } = require('@modelcontextprotocol/sdk/types.js');
 const { z } = require('zod');
-// low-level Server does not convert Zod to JSON Schema; strict MCP clients need real schema
-const { zodToJsonSchema } = require('zod-to-json-schema');
 
 const API_KEY = process.env.MEM0_API_KEY || '';
 const BASE = process.env.MEM0_BASE_URL || 'https://api.mem0.ai/v1';
@@ -49,42 +47,54 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       name: 'mem0_search',
       description:
         'Semantic search the user\'s long-term memories (mem0). Returns ranked relevant facts. Use before answering anything that may depend on known facts, preferences, people, projects, or past decisions. Vary the query and call several times for multi-part questions.',
-      inputSchema: zodToJsonSchema(z.object({
-        query: z.string().describe('Search query'),
-        user_id: z.string().optional().describe('User id (defaults to tracey_williams)'),
-        top_k: z.number().optional().describe('Max results (default 10)'),
-      })),
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'Search query' },
+          user_id: { type: 'string', description: 'User id (defaults to tracey_williams)' },
+          top_k: { type: 'number', description: 'Max results (default 10)' },
+        },
+        required: ['query'],
+      },
     },
     {
       name: 'mem0_add',
       description:
         'Store a durable fact/memory about the user, verbatim, into mem0 long-term memory. Call the moment the user states a lasting preference, decision, correction, or personal detail worth recalling later.',
-      inputSchema: zodToJsonSchema(z.object({
-        content: z.string().describe('The fact/memory text to store'),
-        user_id: z.string().optional(),
-      })),
+      inputSchema: {
+        type: 'object',
+        properties: {
+          content: { type: 'string', description: 'The fact/memory text to store' },
+          user_id: { type: 'string' },
+        },
+        required: ['content'],
+      },
     },
     {
       name: 'mem0_list',
       description: 'List all stored memories for a user.',
-      inputSchema: zodToJsonSchema(z.object({
-        user_id: z.string().optional(),
-      })),
+      inputSchema: { type: 'object', properties: { user_id: { type: 'string' } } },
     },
     {
       name: 'mem0_update',
       description: 'Replace the text of an existing memory by its id.',
-      inputSchema: zodToJsonSchema(z.object({
-        memory_id: z.string().describe('Memory UUID to update'),
-        text: z.string().describe('New text content'),
-      })),
+      inputSchema: {
+        type: 'object',
+        properties: {
+          memory_id: { type: 'string', description: 'Memory UUID to update' },
+          text: { type: 'string', description: 'New text content' },
+        },
+        required: ['memory_id', 'text'],
+      },
     },
     {
       name: 'mem0_delete',
       description: 'Delete a memory by its id.',
-      inputSchema: zodToJsonSchema(z.object({
-        memory_id: z.string().describe('Memory UUID to delete'),
-      })),
+      inputSchema: {
+        type: 'object',
+        properties: { memory_id: { type: 'string', description: 'Memory UUID to delete' } },
+        required: ['memory_id'],
+      },
     },
   ],
 }));
