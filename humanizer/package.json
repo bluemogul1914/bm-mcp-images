@@ -1,0 +1,11 @@
+{
+  "name": "humanizer-mcp",
+  "version": "1.0.0",
+  "description": "Humanizer MCP server - rewrites AI-sounding text to read naturally (OpenRouter-backed).",
+  "type": "module",
+  "main": "index.mjs",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0"
+  }
+}
