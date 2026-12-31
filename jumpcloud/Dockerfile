@@ -1,4 +1,5 @@
-# JumpCloud MCP (local dist)
+# jumpcloud MCP — stdio child served over Streamable HTTP by bridge.mjs (supergateway dropped:
+# it never relayed the child's JSON-RPC replies for `node <file>` children).
 FROM node:22-slim
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
@@ -6,6 +7,8 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci --omit=dev || npm install --omit=dev
 COPY . .
-RUN npm install -g supergateway
+# bridge runtime deps
+RUN npm install --no-save express @modelcontextprotocol/sdk
+ENV PORT=3140
 EXPOSE 3140
-CMD ["supergateway", "--stdio", "node", "dist/index.js", "--port", "3140", "--streamableHttpPath", "/mcp", "--outputTransport", "streamableHttp", "--cors"]
+CMD ["node", "/app/bridge.mjs", "node", "dist/index.js"]

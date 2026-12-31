@@ -1,8 +1,12 @@
+# tailscale MCP — stdio child served over Streamable HTTP by bridge.mjs (supergateway dropped:
+# it never relayed the child's JSON-RPC replies for `node <file>` children).
 FROM node:22-slim
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
-RUN npm install -g supergateway
 WORKDIR /app
-COPY tailscale-mcp-server.js ./server.js
+COPY . .
+# bridge runtime deps
+RUN npm install --no-save express @modelcontextprotocol/sdk
+ENV PORT=3130
 EXPOSE 3130
-CMD ["supergateway", "--stdio", "node", "/app/server.js", "--port", "3130", "--streamableHttpPath", "/mcp", "--outputTransport", "streamableHttp"]
+CMD ["node", "/app/bridge.mjs", "node", "/app/server.js"]
