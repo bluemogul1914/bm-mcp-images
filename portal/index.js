@@ -160,6 +160,46 @@ server.registerTool('portal_dashboard', {
  * WRITE TOOLS — gated by PORTAL_MCP_WRITE_ENABLED=true
  * ================================================================== */
 
+server.registerTool('portal_create_lead', {
+  title: 'Create CRM lead',
+  description: 'Create a lead in the Blue Mogul Suite CRM (crm_leads). Requires name; everything else optional. Use for website chat handoffs, contact forms and referrals. Gated by PORTAL_MCP_WRITE_ENABLED.',
+  inputSchema: {
+    name: z.string().min(1),
+    email: z.string().optional(),
+    phone: z.string().optional(),
+    company: z.string().optional(),
+    source: z.string().optional(),
+    notes: z.string().optional(),
+    industry: z.string().optional(),
+    employee_count: z.string().optional(),
+    service_interest: z.string().optional(),
+    geography: z.string().optional(),
+  },
+}, async (args) => {
+  requireWrite();
+  const a = args;
+  const rows = await q(
+    `INSERT INTO crm_leads
+       (name, email, phone, company, source, status, notes, industry, employee_count,
+        service_interest, geography, created_at, updated_at)
+     VALUES ($1,$2,$3,$4,COALESCE($5,'website_chat'),'new',$6,$7,$8,$9,$10,NOW(),NOW())
+     RETURNING id, name, email, company, status, source, created_at`,
+    [
+      a.name,
+      a.email || null,
+      a.phone || null,
+      a.company || null,
+      a.source || null,
+      a.notes || null,
+      a.industry || null,
+      a.employee_count || null,
+      a.service_interest || null,
+      a.geography || null,
+    ]
+  );
+  return ok({ created: true, lead: rows[0] });
+});
+
 server.registerTool('portal_create_ticket', {
   title: 'Create support ticket',
   description: 'Create a new support ticket in the portal. Requires client_id, subject. Gated by PORTAL_MCP_WRITE_ENABLED.',
